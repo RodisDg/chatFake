@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat fake</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Container principal estilo WhatsApp */
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 800px;
+            background-color: #efeae2;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        @media (min-width: 480px) {
+            .chat-container {
+                height: 90vh;
+                border-radius: 12px;
+            }
+        }
+
+        /* Cabeçalho do WhatsApp */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: #008069;
+            color: #ffffff;
+            z-index: 10;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #dfe5e7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #54656f;
+            font-size: 16px;
+        }
+
+        .user-details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .user-details span {
+            font-size: 12px;
+            color: #d9fdd3;
+        }
+
+        /* Área de mensagens */
+        #mensagens {
+            flex: 1;
+            list-style-type: none;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: #efeae2;
+            background-image: radial-gradient(#d8d2c7 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Barra de rolagem discreta */
+        #mensagens::-webkit-scrollbar {
+            width: 6px;
+        }
+        #mensagens::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        /* Estrutura base da mensagem */
+        .msg-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 78%;
+            animation: aparecer 0.2s ease;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-bubble {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+        }
+
+        .msg-sender {
+            font-size: 12px;
+            font-weight: 600;
+            color: #008069;
+            margin-bottom: 2px;
+        }
+
+        /* Mensagens RECEBIDAS (Esquerda - Branco) */
+        .msg-wrapper.recebida {
+            align-self: flex-start;
+        }
+
+        .msg-wrapper.recebida .msg-bubble {
+            background-color: #ffffff;
+            color: #111b21;
+            border-top-left-radius: 0;
+        }
+
+        /* Mensagens ENVIADAS (Direita - Verde claro do WhatsApp) */
+        .msg-wrapper.enviada {
+            align-self: flex-end;
+        }
+
+        .msg-wrapper.enviada .msg-sender {
+            display: none;
+        }
+
+        .msg-wrapper.enviada .msg-bubble {
+            background-color: #d9fdd3;
+            color: #111b21;
+            border-top-right-radius: 0;
+        }
+
+        /* Formulário / Barra inferior do WhatsApp */
+        form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background-color: #f0f2f5;
+        }
+
+        input {
+            border: none;
+            outline: none;
+            font-size: 14px;
+            color: #111b21;
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 10px 14px;
+        }
+
+        input::placeholder {
+            color: #667781;
+        }
+
+        #nome {
+            width: 110px;
+            font-weight: 600;
+        }
+
+        #nome:disabled {
+            background-color: #e9edef;
+            color: #008069;
+            opacity: 1;
+        }
+
+        #mensagem {
+            flex: 1;
+            min-width: 0;
+        }
+
+        button {
+            background-color: #00a884;
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 10px 16px;
+            border-radius: 20px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #008069;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="user-info">
+                <div class="avatar">C</div>
+                <div class="user-details">
+                    <h3>Chat Fake</h3>
+                    <span>online</span>
+                </div>
+            </div>
+        </div>
+
+        <ul id="mensagens"></ul>
+
+        <form>
+            <input type="text" id="nome" placeholder="Seu nome" autocomplete="off">
+            <input type="text" id="mensagem" placeholder="Mensagem" autocomplete="off">
+            <button type="submit">Enviar</button>
+        </form>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const nomeInput = document.getElementById('nome');
+        const mensagemInput = document.getElementById('mensagem');
+        const mensagens = document.getElementById('mensagens');
+
+        document.querySelector('form').addEventListener('submit', event => {
+            event.preventDefault();
+            const nome = nomeInput.value;
+            const mensagem = mensagemInput.value;
+
+            if (nome.trim() && mensagem.trim()) {
+                socket.emit('chat message', { nome, mensagem });
+                mensagemInput.value = '';
+                nomeInput.disabled = true;
+            }
+        });
+
+        socket.on('chat message', dados => {
+            const lista = document.createElement('li');
+            const ehMinha = dados.nome === nomeInput.value;
+
+            lista.className = `msg-wrapper ${ehMinha ? 'enviada' : 'recebida'}`;
+
+            const balao = document.createElement('div');
+            balao.className = 'msg-bubble';
+
+            const autor = document.createElement('div');
+            autor.className = 'msg-sender';
+            autor.textContent = dados.nome;
+
+            const texto = document.createElement('div');
+            texto.textContent = dados.mensagem;
+
+            balao.appendChild(autor);
+            balao.appendChild(texto);
+            lista.appendChild(balao);
+
+            mensagens.appendChild(lista);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        });
+    </script>
+</body>
+</html>
